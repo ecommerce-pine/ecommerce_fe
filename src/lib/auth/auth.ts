@@ -16,19 +16,22 @@ const pool = new Pool({
 
 export const auth = betterAuth({
     database: pool,
-    /**
-     * automatically set cookie when sign in or sign up, and read cookie when request comes in
-     * plugins must be set in order to use the auth middleware in Next.js
-     */
-    plugins: [bearer(), nextCookies()],
-    emailAndPasswords: {
-        enable: true,
-        requireEmailVerification: true,
+    user: {
+        fields: {
+            emailVerified: "email_verified",
+            createdAt: "created_at",
+            updatedAt: "updated_at",
+        },
     },
-    secret: process.env.BETTER_AUTH_SECRET || "",
-    baseUrl: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-    basePath: "/api/auth",
     session: {
+        fields: {
+            expiresAt: "expires_at",
+            createdAt: "created_at",
+            updatedAt: "updated_at",
+            ipAddress: "ip_address",
+            userAgent: "user_agent",
+            userId: "user_id",
+        },
         /**
          * 7 days - after 7 days, the session will be expired and the user will need to login again
          */
@@ -39,4 +42,37 @@ export const auth = betterAuth({
          */
         updateAge: 60 * 60 * 24,
     },
+    account: {
+        fields: {
+            accountId: "account_id",
+            providerId: "provider_id",
+            userId: "user_id",
+            accessToken: "access_token",
+            refreshToken: "refresh_token",
+            idToken: "id_token",
+            accessTokenExpiresAt: "access_token_expires_at",
+            refreshTokenExpiresAt: "refresh_token_expires_at",
+            createdAt: "created_at",
+            updatedAt: "updated_at",
+        },
+    },
+    verification: {
+        fields: {
+            expiresAt: "expires_at",
+            createdAt: "created_at",
+            updatedAt: "updated_at",
+        },
+    },
+    /**
+     * automatically set cookie when sign in or sign up, and read cookie when request comes in
+     * plugins must be set in order to use the auth middleware in Next.js
+     */
+    plugins: [bearer(), nextCookies()],
+    emailAndPassword: {
+        enabled: true,
+        requireEmailVerification: true,
+    },
+    secret: process.env.BETTER_AUTH_SECRET || "",
+    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    basePath: "/api/auth",
 });
