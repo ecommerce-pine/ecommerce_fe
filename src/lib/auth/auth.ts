@@ -3,6 +3,22 @@ import { bearer } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { Pool } from "pg";
 import { v7 as uuidv7 } from "uuid";
+import {
+    sendPasswordResetEmail,
+    sendVerificationEmail,
+} from "./send-auth-email";
+
+function getAppUrl(): string {
+    const raw =
+        process.env.BETTER_AUTH_APP_URL ||
+        process.env.NEXT_PUBLIC_APP_URL ||
+        "http://localhost:3000";
+    const root = raw.trim().replace(/\/+$/, ""); // Remove trailing slashes
+
+    return root;
+}
+
+const appUrl = getAppUrl();
 
 const pool = new Pool({
     host: process.env.DB_HOST || "localhost",
@@ -72,6 +88,27 @@ export const auth = betterAuth({
     emailAndPassword: {
         enabled: true,
         requireEmailVerification: true,
+        sendResetPassword: async ({ user, token }) => {
+            const resetPasswordUrl = `${appUrl}/auth/reset-password?token=${encodeURIComponent(token)}`;
+            await sendPasswordResetEmail(
+                user.email,
+                user.name || "",
+                resetPasswordUrl,
+            );
+        },
+    },
+    emailVerification: {
+        sendOnSignUp: true,
+        autoSignInAfterVerification: false,
+        expiresIn: 60 * 60 * 24, // 1 day
+        sendVerificationEmail: async ({ user, token }) => {
+            const verificationUrl = `${appUrl}/auth/verify-email?token=${encodeURIComponent(token)}`;
+            await sendVerificationEmail(
+                user.email,
+                user.name || "",
+                verificationUrl,
+            );
+        },
     },
     secret: process.env.BETTER_AUTH_SECRET || "",
     baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
